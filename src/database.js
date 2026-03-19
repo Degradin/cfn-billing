@@ -20,6 +20,8 @@ const initializeDatabase = () => {
           name TEXT NOT NULL,
           monthly_cost REAL NOT NULL,
           currency TEXT NOT NULL,
+          purchase_date DATE,
+          payment_day INTEGER DEFAULT 1,
           created_at DATETIME DEFAULT CURRENT_TIMESTAMP
         )
       `, (err) => {
@@ -48,6 +50,21 @@ const initializeDatabase = () => {
           source TEXT DEFAULT 'api',
           date DATETIME DEFAULT CURRENT_TIMESTAMP,
           UNIQUE(from_currency, to_currency, source)
+        )
+      `, (err) => {
+        if (err) reject(err);
+      });
+
+      db.run(`
+        CREATE TABLE IF NOT EXISTS price_history (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          server_id INTEGER NOT NULL,
+          old_cost REAL NOT NULL,
+          new_cost REAL NOT NULL,
+          currency TEXT NOT NULL,
+          change_date DATE DEFAULT CURRENT_DATE,
+          change_type TEXT CHECK(change_type IN ('increase', 'decrease')),
+          FOREIGN KEY (server_id) REFERENCES servers(id) ON DELETE CASCADE
         )
       `, (err) => {
         if (err) reject(err);

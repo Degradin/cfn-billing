@@ -123,18 +123,34 @@ const formatRates = (rates) => {
     return 'Курсы не загружены.';
   }
 
+  const BASE_CURRENCIES = ['USD', 'EUR', 'RUB'];
   let text = '<b>💱 Текущие курсы валют:</b>\n\n';
   
   const grouped = {};
   rates.forEach(rate => {
-    const key = `${rate.from_currency} → ${rate.to_currency}`;
+    // Фильтруем только основные валюты (исходная И целевая)
+    const fromCurr = rate.from_currency.toUpperCase();
+    const toCurr = rate.to_currency.toUpperCase();
+    
+    if (!BASE_CURRENCIES.includes(fromCurr) || !BASE_CURRENCIES.includes(toCurr)) {
+      return;
+    }
+    
+    const key = `${fromCurr} → ${toCurr}`;
     if (!grouped[key]) {
       grouped[key] = [];
     }
     grouped[key].push(rate);
   });
 
-  Object.entries(grouped).forEach(([pair, ratesList]) => {
+  // Сортируем по исходной валюте
+  const sortedPairs = Object.entries(grouped).sort(([keyA], [keyB]) => {
+    const currencyA = keyA.split(' → ')[0];
+    const currencyB = keyB.split(' → ')[0];
+    return BASE_CURRENCIES.indexOf(currencyA) - BASE_CURRENCIES.indexOf(currencyB);
+  });
+
+  sortedPairs.forEach(([pair, ratesList]) => {
     const apiRate = ratesList.find(r => r.source === 'api');
     const manualRate = ratesList.find(r => r.source === 'manual');
     
